@@ -202,6 +202,7 @@ export const appendWithoutOverflow = (element, target, defaultPosition = 'below'
     target.append(element);
   }
 
+  /*
   // Attempt to vertically place the element within the viewport, falling back to the default position.
   if (isVerticallyOverflowing(element)) {
     element.dataset.position = defaultPosition === 'below' ? 'above' : 'below';
@@ -209,12 +210,13 @@ export const appendWithoutOverflow = (element, target, defaultPosition = 'below'
   if (isVerticallyOverflowing(element)) {
     element.dataset.position = defaultPosition;
   }
+  */
 
   // Override the above so the element is fully accessible via scroll, if necessary.
   const highestAccessibleY = Math.max(
     getClosestWithOverflow(target, 'overflowY').getBoundingClientRect().top,
     // This is the div container for the mobile header, not the position: fixed header itself that will take up viewport area even if the user is scrolled down.
-    document.querySelector(`${keyToCss('mobileHeader')}`)?.getBoundingClientRect()?.bottom ?? -Infinity,
+    document.querySelector(`${keyToCss('mobileHeader')} > header`)?.getBoundingClientRect()?.bottom ?? -Infinity,
   );
   const elementRect = element.getBoundingClientRect();
   if (elementRect.top < highestAccessibleY) {

@@ -218,8 +218,9 @@ export const appendWithoutOverflow = (element, target, defaultPosition = 'below'
   }
   const highestAccessibleY = Math.max(
     verticalScrollRect.top,
-    // This is the div container for the mobile header, not the position: fixed header itself that will take up viewport area even if the user is scrolled down.
-    document.querySelector(`${keyToCss('mobileHeader')}`)?.getBoundingClientRect()?.bottom ?? -Infinity,
+    // Exclude space covered unconditionally by the mobile header, if present.
+    // Note: "mobileHeader" is the header's static-postion div container , not the header itself that will take up viewport area even if the user is scrolled down.
+    verticalScrollContainer.querySelector(keyToCss('mobileHeader'))?.getBoundingClientRect()?.bottom ?? -Infinity,
   );
   if (element.getBoundingClientRect().top < highestAccessibleY) {
     element.dataset.position = 'below';

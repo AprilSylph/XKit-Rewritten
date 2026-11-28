@@ -196,6 +196,7 @@ const isVerticallyOverflowing = element => {
 export const appendWithoutOverflow = (element, target, defaultPosition = 'below') => {
   element.dataset.position = defaultPosition;
   element.style.removeProperty('--horizontal-offset');
+  element.style.removeProperty('max-height');
 
   if (target.lastChild !== element) {
     target.append(element);
@@ -215,14 +216,19 @@ export const appendWithoutOverflow = (element, target, defaultPosition = 'below'
     // This is the div container for the mobile header, not the position: fixed header itself that will take up viewport area even if the user is scrolled down.
     document.querySelector(`${keyToCss('mobileHeader')}`)?.getBoundingClientRect()?.bottom ?? -Infinity,
   );
-  if (element.getBoundingClientRect().top < highestAccessibleY) {
-    element.dataset.position = 'below';
+  const elementRect = element.getBoundingClientRect();
+  if (elementRect.top < highestAccessibleY) {
+    const accessibleHeight = elementRect.bottom - highestAccessibleY;
+    if (accessibleHeight >= 250) {
+      element.style.setProperty('max-height', `${accessibleHeight}px`);
+    } else {
+      element.dataset.position = 'below';
+    }
   }
 
   // Attempt to horizontally place the element within the viewport.
   const preventOverflowTarget = getClosestWithOverflow(target, 'overflowX');
   const preventOverflowTargetRect = preventOverflowTarget.getBoundingClientRect();
-  const elementRect = element.getBoundingClientRect();
 
   if (elementRect.right > preventOverflowTargetRect.right - 15) {
     element.style.setProperty('--horizontal-offset', `${preventOverflowTargetRect.right - 15 - elementRect.right}px`);

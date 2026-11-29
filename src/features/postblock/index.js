@@ -34,8 +34,7 @@ const saveUuidPair = (postId, blogUuid) => {
 };
 
 const processPosts = postElements =>
-  filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
-    const postID = postElement.dataset.id;
+  filterPostElements(postElements, { includeFiltered: true, includeGridThumbnails: true }).forEach(async postElement => {
     const {
       rebloggedRootId,
       rebloggedRootUuid,
@@ -45,7 +44,7 @@ const processPosts = postElements =>
       rebloggedFromUuid,
     } = await timelineObject(postElement);
 
-    const rootID = rebloggedRootId || postID;
+    const rootID = rebloggedRootId || id;
 
     if (blockedPostRootIDs.includes(rootID)) {
       hidePost(postElement);

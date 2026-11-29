@@ -1,6 +1,7 @@
 import { removeAttribute, removeElementsByAttribute, removeElementsByClassName } from './cleanup.js';
+import { keyToCss } from './css_map.js';
 import { button, div } from './dom.js';
-import { buildStyle, getTimelineItemWrapper } from './interface.js';
+import { buildStyle, getTimelineItemWrapper, gridTimelineObjectSelector } from './interface.js';
 import { anyPostPermalinkTimelineFilter, timelineSelector } from './timeline_id.js';
 
 const controlsClass = 'xkit-hidden-post-controls';
@@ -88,6 +89,7 @@ document.documentElement.append(styleElement);
  */
 export const createPostHideFunctions = ({ id, permalinkPageControls }) => {
   const hiddenAttribute = `data-xkit-${id}-hidden`;
+  const gridHiddenAttribute = `data-xkit-${id}-grid-hidden`;
 
   const controlledHiddenAttribute = `data-xkit-${id}-hidden-controlled`;
   const controlsAttribute = `data-xkit-${id}-hidden-controls`;
@@ -100,6 +102,15 @@ export const createPostHideFunctions = ({ id, permalinkPageControls }) => {
       content: linear-gradient(transparent, transparent);
       height: 0;
       margin: 0 !important;
+    }
+    [${gridHiddenAttribute}] > ${keyToCss('postInGrid')} {
+      content: linear-gradient(transparent, transparent);
+      height: 0;
+      background: var(--chrome-panel);
+      pointer-events: none;
+    }
+    [${gridHiddenAttribute}] > ${keyToCss('gridObjectExpandCover')} {
+      display: none;
     }
   `;
 
@@ -139,13 +150,19 @@ export const createPostHideFunctions = ({ id, permalinkPageControls }) => {
         // Do nothing; avoid hiding single post and making permalink page look broken
       }
     } else {
-      getTimelineItemWrapper(postElement).toggleAttribute(hiddenAttribute, true);
+      getTimelineItemWrapper(postElement).toggleAttribute(
+        postElement.matches(gridTimelineObjectSelector)
+          ? gridHiddenAttribute
+          : hiddenAttribute,
+        true,
+      );
     }
   };
 
   /** @type {PostHideFunctions["showPost"]} */
   const showPost = postElement => {
     getTimelineItemWrapper(postElement).removeAttribute(hiddenAttribute);
+    getTimelineItemWrapper(postElement).removeAttribute(gridHiddenAttribute);
     getTimelineItemWrapper(postElement).removeAttribute(controlledHiddenAttribute);
     postElement.closest(timelineSelector)?.querySelector(`[${controlsAttribute}]`)?.remove();
   };
@@ -153,6 +170,7 @@ export const createPostHideFunctions = ({ id, permalinkPageControls }) => {
   /** @type {PostHideFunctions["showPosts"]} */
   const showPosts = () => {
     removeAttribute(hiddenAttribute);
+    removeAttribute(gridHiddenAttribute);
     removeAttribute(controlledHiddenAttribute);
     removeElementsByAttribute(controlsAttribute);
   };

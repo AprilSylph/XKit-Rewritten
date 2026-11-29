@@ -6,6 +6,7 @@
 
 [data-show-originals="on"] ~ div > [data-show-originals-grid-hidden] > div {
   content: linear-gradient(transparent, transparent);
+  height: 0;
   background: var(--chrome-panel);
   pointer-events: none;
 }

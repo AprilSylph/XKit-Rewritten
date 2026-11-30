@@ -171,14 +171,14 @@ export const postType = ({ trail = [], content = [], layout = [] }) => {
   else return 'text';
 };
 
-const getClosestWithOverflow = element => {
+const getClosestWithOverflow = (element, direction) => {
   const parent = element.parentElement;
   if (!parent) {
     return element;
-  } else if (getComputedStyle(parent).overflowX !== 'visible') {
+  } else if (getComputedStyle(parent)[direction] !== 'visible') {
     return parent;
   } else {
-    return getClosestWithOverflow(parent);
+    return getClosestWithOverflow(parent, direction);
   }
 };
 
@@ -201,14 +201,33 @@ export const appendWithoutOverflow = (element, target, defaultPosition = 'below'
     target.append(element);
   }
 
+  // Attempt to vertically place the element within the viewport, falling back to the default position.
   if (isVerticallyOverflowing(element)) {
     element.dataset.position = defaultPosition === 'below' ? 'above' : 'below';
   }
   if (isVerticallyOverflowing(element)) {
+    element.dataset.position = defaultPosition;
+  }
+
+  // Override the above so the element is fully accessible via scroll, if necessary, falling back to "below" (which will extend the scroll container).
+  const verticalScrollContainer = getClosestWithOverflow(target, 'overflowY');
+  const verticalScrollRect = verticalScrollContainer.getBoundingClientRect();
+  const lowestAccessibleY = verticalScrollRect.bottom;
+  if (element.getBoundingClientRect().bottom > lowestAccessibleY) {
+    element.dataset.position = 'above';
+  }
+  const highestAccessibleY = Math.max(
+    verticalScrollRect.top,
+    // Exclude space covered unconditionally by the mobile header, if present.
+    // Note: "mobileHeader" is the header's static-postion div container , not the header itself that will take up viewport area even if the user is scrolled down.
+    verticalScrollContainer.querySelector(keyToCss('mobileHeader'))?.getBoundingClientRect()?.bottom ?? -Infinity,
+  );
+  if (element.getBoundingClientRect().top < highestAccessibleY) {
     element.dataset.position = 'below';
   }
 
-  const preventOverflowTarget = getClosestWithOverflow(target);
+  // Attempt to horizontally place the element within the viewport.
+  const preventOverflowTarget = getClosestWithOverflow(target, 'overflowX');
   const preventOverflowTargetRect = preventOverflowTarget.getBoundingClientRect();
   const elementRect = element.getBoundingClientRect();
 

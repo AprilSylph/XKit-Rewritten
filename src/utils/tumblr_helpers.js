@@ -26,7 +26,7 @@ export const apiFetch = async (resource, init = {}) => {
 
   const requestTime = performance.now();
   const logWarning = succeeded =>
-    console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) ${succeeded ? 'took' : 'failed after'} ${performance.now() - requestTime}ms.`);
+    console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) ${succeeded ? 'took' : 'failed after'} ${Math.round(performance.now() - requestTime)}ms.`);
   const timeoutId = setTimeout(
     () => console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) is still pending after ${stillPendingWarningMs / 1000} seconds!`),
     stillPendingWarningMs,

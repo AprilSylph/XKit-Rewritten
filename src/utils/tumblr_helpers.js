@@ -56,10 +56,10 @@ export const apiFetchWithRetry = (resource, init = {}) =>
         // Do not retry client error responses.
         throw exception;
       } else if (exception.name === 'AbortError') {
-        console.log(`XKit Rewritten: API fetch of ${resource} was aborted, possibly for taking more than ${retryTimeoutMs}ms. Retrying...`);
+        console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) was aborted, possibly for taking more than ${retryTimeoutMs}ms. Retrying...`);
       } else {
-        console.log(exception);
-        console.log(`XKit Rewritten: API fetch of ${resource} failed. Retrying in 1 second...`);
+        console.warn(exception);
+        console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) failed. Retrying in 1 second...`);
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
       return apiFetch(resource, init);

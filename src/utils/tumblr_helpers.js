@@ -11,7 +11,7 @@ import { inject } from './inject.js';
 const slowRequestWarningMs = 1500;
 const stillPendingWarningMs = 5000;
 
-const consoleBadge = ['%cXKit', 'background-color: #7c5cff; color: #ffffff; padding-inline: 2px; border-radius: 2px'];
+const consoleBadge = ['%cXKit', 'padding: 1px 2px; border-radius: 2px; background-color: #7c5cff; color: #ffffff; font-size: 10px;'];
 
 /**
  * Perform a Tumblr API request, using the helper supplied by the Tumblr web platform API for third-party extensions.

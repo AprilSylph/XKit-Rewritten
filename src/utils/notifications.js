@@ -1,8 +1,12 @@
+import { removeElementsById } from './cleanup.js';
 import { keyToCss } from './css_map.js';
 import { div } from './dom.js';
 
 const toastContainerId = 'xkit-toasts';
 const toastContainer = div({ id: toastContainerId });
+
+// Clean up previous instance after addon reload
+removeElementsById(toastContainerId);
 
 const desktopLayoutSelector = keyToCss('desktopLayout');
 const drawerContentSelector = keyToCss('drawerContent');
@@ -16,7 +20,7 @@ const addToastContainerToPage = () => {
     document.body,
   ].find(candidateNode => candidateNode !== null && getComputedStyle(candidateNode).display !== 'none');
 
-  if (targetNode.children.namedItem(toastContainerId) === null) {
+  if (targetNode.children.namedItem(toastContainerId) !== toastContainer) {
     const targetNodeIsSidebar = targetNode.matches(sidebarSelector);
     toastContainer.dataset.inSidebar = targetNodeIsSidebar;
     toastContainer.style.width = targetNodeIsSidebar ? `${targetNode.clientWidth}px` : '';

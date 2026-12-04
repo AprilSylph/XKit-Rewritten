@@ -27,7 +27,7 @@ const createFormattedConsoleFn = logLevel => (strings, ...expressions) => {
   /** @type {FormattedString[]} */
   const parts = strings
     .flatMap((string, i) => [string, expressions[i]])
-    .filter(Boolean)
+    .filter(value => value !== undefined)
     .map(value => Array.isArray(value) ? value : c(value, ''));
 
   parts.unshift(badge, space);

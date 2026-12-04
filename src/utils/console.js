@@ -1,7 +1,7 @@
 /** @type {(object: object) => ['%o', object]}  */ export const o = (object) => ['%o', object];
 /** @type {(object: object) => ['%O', object]}  */ export const O = (object) => ['%O', object];
 /** @type {(integer: number) => ['%i', number]} */ export const i = (integer) => ['%i', Math.floor(integer)];
-/** @type {(string: string) => ['%s', string]}  */ export const s = (string) => ['%s', string];
+/** @type {(string: string) => ['%s', string]}  */ export const s = (string) => ['%s', String(string)];
 /** @type {(float: number) => ['%f', number]}   */ export const f = (float) => ['%f', float];
 
 /** @type {(string: string, css: string) => [string, string]} */

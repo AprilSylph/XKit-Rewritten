@@ -1,4 +1,4 @@
-import { f, i, o, warn } from './console.js';
+import { i, o, warn } from './console.js';
 import { inject } from './inject.js';
 
 /**
@@ -25,7 +25,7 @@ export const apiFetch = async (resource, init = {}) => {
 
   const requestTime = performance.now();
   const logWarning = succeeded =>
-    warn`apiFetch ${o([resource, init])} ${succeeded ? 'took' : 'failed after'} ${f(performance.now() - requestTime)}ms.`;
+    warn`apiFetch ${o([resource, init])} ${succeeded ? 'took' : 'failed after'} ${i(performance.now() - requestTime)}ms.`;
   const timeoutId = setTimeout(
     () => warn`apiFetch ${o([resource, init])} is still pending after ${i(stillPendingWarningMs / 1000)} seconds!`,
     stillPendingWarningMs,

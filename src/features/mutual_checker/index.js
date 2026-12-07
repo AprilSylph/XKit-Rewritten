@@ -10,6 +10,15 @@ import { followingTimelineSelector } from '../../utils/timeline_id.js';
 import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
+const lengthenedClass = 'xkit-mutual-checker-lengthened';
+
+const lengthenTimelines = () =>
+  [...document.querySelectorAll(followingTimelineSelector)].forEach(timelineElement => {
+    if (!timelineElement.querySelector(keyToCss('manualPaginatorButtons'))) {
+      timelineElement.classList.add(lengthenedClass);
+    }
+  });
+
 const mutualIconClass = 'xkit-mutual-icon';
 const hiddenAttribute = 'data-mutual-checker-hidden';
 const mutualsClass = 'from-mutual';
@@ -46,6 +55,10 @@ const styleElement = buildStyle(`
   ${followingTimelineSelector} [${hiddenAttribute}] {
     content: linear-gradient(transparent, transparent);
     height: 0;
+  }
+
+  .${lengthenedClass} {
+    min-height: 100vh;
   }
 
   ${keyToCss('blogCardBlogLink')} {
@@ -98,6 +111,7 @@ const addIcons = function (postElements) {
       iconTarget?.before(createIcon(isMutual, blogName));
     } else if (showOnlyMutuals) {
       getTimelineItemWrapper(postElement)?.toggleAttribute(hiddenAttribute, true);
+      lengthenTimelines();
     }
   });
 };
@@ -207,4 +221,5 @@ export const clean = async function () {
   removeClassName(mutualsClass);
   removeAttribute(hiddenAttribute);
   removeElementsByClassName(mutualIconClass);
+  removeClassName(lengthenedClass);
 };

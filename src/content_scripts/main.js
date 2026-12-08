@@ -194,7 +194,7 @@
    */
   const warnOnInitFailure = function (initPromise) {
     const failureMessage = 'XKit Rewritten failed to load. Try refreshing this browser tab.';
-    const delaySeconds = 10;
+    const slowInitWarningMs = 10000;
 
     const initialState = document.getElementById('___INITIAL_STATE___')?.textContent;
     const maybeLoggedOut = !initialState || !JSON.parse(initialState).isLoggedIn?.isLoggedIn;
@@ -202,10 +202,12 @@
 
     const throwIfInitRejectedOrSlow = Promise.race([
       initPromise,
-      new Promise((resolve, reject) => setTimeout(reject, delaySeconds * 1000)),
+      new Promise((resolve, reject) => setTimeout(reject, slowInitWarningMs)),
     ]);
 
-    throwIfInitRejectedOrSlow.catch(() => {
+    throwIfInitRejectedOrSlow.catch((exception) => {
+      console.error(exception);
+
       const styleElement = Object.assign(document.createElement('style'), {
         className: 'xkit',
         textContent: `

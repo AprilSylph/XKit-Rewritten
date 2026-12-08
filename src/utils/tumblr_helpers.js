@@ -55,10 +55,10 @@ export const apiFetchWithRetry = (resource, init = {}) =>
         // Do not retry client error responses.
         throw exception;
       } else if (exception.name === 'AbortError') {
-        console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) was aborted, possibly for taking more than ${retryTimeoutMs}ms. Retrying...`);
+        warn`apiFetch ${o([resource, init])} was aborted, possibly for taking more than ${i(retryTimeoutMs)}ms. Retrying...`;
       } else {
-        console.warn(exception);
-        console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) failed. Retrying in 1 second...`);
+        warn`${o(exception)}`;
+        warn`apiFetch ${o([resource, init])} failed. Retrying in 1 second...`;
         await new Promise(resolve => setTimeout(resolve, 1000));
       }
       return apiFetch(resource, init);

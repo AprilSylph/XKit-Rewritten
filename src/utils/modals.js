@@ -1,4 +1,5 @@
 import { removeElementsById } from './cleanup.js';
+import { error, o } from './console.js';
 import { button, dialog, div, h1, span, strong, style } from './dom.js';
 
 // Remove any outdated modal when loading module
@@ -74,7 +75,7 @@ export const modalCompleteButton = button({ class: 'blue', click: hideModal }, [
  * @param {Error} exception Thrown exception to describe
  */
 export const showErrorModal = exception => {
-  console.error('XKit Rewritten error:', exception);
+  error`Something went wrong: ${o(exception)}`;
 
   showModal({
     title: 'Something went wrong.',

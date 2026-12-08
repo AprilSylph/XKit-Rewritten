@@ -1,3 +1,4 @@
+import { i, o, warn } from './console.js';
 import { inject } from './inject.js';
 
 /**
@@ -10,8 +11,6 @@ import { inject } from './inject.js';
 
 const slowRequestWarningMs = 1500;
 const stillPendingWarningMs = 5000;
-
-const consoleBadge = ['%cXKit', 'padding: 1px 2px; border-radius: 2px; background-color: #7c5cff; color: #ffffff; font-size: 10px;'];
 
 /**
  * Perform a Tumblr API request, using the helper supplied by the Tumblr web platform API for third-party extensions.
@@ -26,9 +25,9 @@ export const apiFetch = async (resource, init = {}) => {
 
   const requestTime = performance.now();
   const logWarning = succeeded =>
-    console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) ${succeeded ? 'took' : 'failed after'} ${Math.round(performance.now() - requestTime)}ms.`);
+    warn`apiFetch ${o([resource, init])} ${succeeded ? 'took' : 'failed after'} ${i(performance.now() - requestTime)}ms.`;
   const timeoutId = setTimeout(
-    () => console.warn(...consoleBadge, `apiFetch('${resource}', ${JSON.stringify(init)}) is still pending after ${stillPendingWarningMs / 1000} seconds!`),
+    () => warn`apiFetch ${o([resource, init])} is still pending after ${i(stillPendingWarningMs / 1000)} seconds!`,
     stillPendingWarningMs,
   );
   result

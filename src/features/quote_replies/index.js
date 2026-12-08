@@ -1,4 +1,5 @@
 import { removeElementsByClassName } from '../../utils/cleanup.js';
+import { error, o } from '../../utils/console.js';
 import { keyToCss } from '../../utils/css_map.js';
 import { button } from '../../utils/dom.js';
 import { getIcon } from '../../utils/icons.js';
@@ -125,8 +126,7 @@ const createGenericReplyData = async (notificationProps) => {
 
     return await createReplyData({ type, timestamp, targetPostId, targetTumblelogName, targetPostSummary });
   } catch (exception) {
-    console.error(exception);
-    console.debug('[XKit] Falling back to generic quote content due to fetch/parse failure');
+    error`Quote Replies could not fetch or parse full reply content: ${o(exception)}`;
   }
 
   const replyingBlog = titleContent.formatting.find(({ type }) => type === 'mention').blog;

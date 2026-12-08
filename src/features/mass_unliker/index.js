@@ -1,3 +1,4 @@
+import { error, i, o } from '../../utils/console.js';
 import { dom } from '../../utils/dom.js';
 import { showModal, modalCancelButton, modalCompleteButton, showErrorModal } from '../../utils/modals.js';
 import { addSidebarItem, removeSidebarItem } from '../../utils/sidebar.js';
@@ -39,7 +40,7 @@ const unlikePosts = async function () {
       ]);
       unlikedCount++;
     } catch (exception) {
-      console.error(exception);
+      error`Mass Unliker failed to unlike post with ID ${i(id)}: ${o(exception)}`;
       failureCount++;
     }
   }

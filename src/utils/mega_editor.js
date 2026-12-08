@@ -1,3 +1,4 @@
+import { error, o } from './console.js';
 import { inject } from './inject.js';
 
 let formKey;
@@ -11,7 +12,9 @@ const getFormKey = () => fetch('https://www.tumblr.com/neue_web/iframe/new/text'
 }).then(responseText => {
   const responseDocument = (new DOMParser()).parseFromString(responseText, 'text/html');
   return responseDocument.getElementById('tumblr_form_key').getAttribute('content');
-}).catch(console.error);
+}).catch((reason) => {
+  error`getFormKey rejected with reason: ${o(reason)}`;
+});
 
 const pathnames = {
   add: 'add_tags_to_posts',

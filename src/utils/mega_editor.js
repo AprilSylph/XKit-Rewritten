@@ -13,7 +13,7 @@ const getFormKey = () => fetch('https://www.tumblr.com/neue_web/iframe/new/text'
   const responseDocument = (new DOMParser()).parseFromString(responseText, 'text/html');
   return responseDocument.getElementById('tumblr_form_key').getAttribute('content');
 }).catch((reason) => {
-  error`getFormKey rejected with reason: ${o(reason)}`;
+  error`getFormKey ${o(reason)}`;
 });
 
 const pathnames = {

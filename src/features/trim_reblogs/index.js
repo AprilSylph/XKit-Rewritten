@@ -1,20 +1,17 @@
 import { removeElementsByClassName } from '../../utils/cleanup.js';
 import { createControlButtonTemplate, cloneControlButton, insertControlButton } from '../../utils/control_buttons.js';
-import { keyToCss } from '../../utils/css_map.js';
 import { dom } from '../../utils/dom.js';
 import { filterPostElements, postSelector } from '../../utils/interface.js';
 import { showModal, hideModal, modalCancelButton, showErrorModal, withModalOnError } from '../../utils/modals.js';
 import { onNewPosts } from '../../utils/mutations.js';
 import { notify } from '../../utils/notifications.js';
-import { timelineObject } from '../../utils/react_props.js';
+import { timelineObject, updatePostOnPage } from '../../utils/react_props.js';
 import { apiFetch, createEditRequestBody } from '../../utils/tumblr_helpers.js';
 
 const buttonClass = 'xkit-trim-reblogs-button';
 const reblogPreviewClass = 'xkit-trim-reblogs-preview';
 const avatarPreviewClass = 'xkit-trim-reblogs-avatar-preview';
 const textPreviewClass = 'xkit-trim-reblogs-text-preview';
-
-const reblogSelector = keyToCss('reblog');
 
 let controlButtonTemplate;
 
@@ -126,10 +123,7 @@ const onButtonClicked = async function ({ currentTarget: controlButton }) {
 
       controlButton.closest('.xkit-control-button-container').remove();
 
-      const reblogs = [...postElement.querySelectorAll(reblogSelector)];
-      excludeTrailItems
-        .map(i => reblogs[i])
-        .forEach(reblog => reblog.remove());
+      await updatePostOnPage(postElement, ['trail']);
     } catch (exception) {
       showErrorModal(exception);
     }

@@ -1,3 +1,4 @@
+import { error, o } from './console.js';
 import { keyToCss } from './css_map.js';
 import { notificationSelector, postSelector } from './interface.js';
 
@@ -12,7 +13,7 @@ const isolateErrors = callback => {
   try {
     callback();
   } catch (exception) {
-    console.error(exception);
+    error`pageModifications caught an exception from a registered callback: ${o(exception)}`;
   }
 };
 

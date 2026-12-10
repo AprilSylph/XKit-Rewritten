@@ -1,3 +1,4 @@
+import { error, o, s } from '../../utils/console.js';
 import { filterPostElements } from '../../utils/interface.js';
 import { onNewPosts } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
@@ -55,7 +56,7 @@ const refreshCount = async function (tag) {
     const showPlus = unreadCount === posts.length && links?.next;
     unreadCountString = `${unreadCount}${showPlus ? '+' : ''}`;
   } catch (exception) {
-    console.error(exception);
+    error`Tag Tracking+ could not refresh count for #${s(tag)}: ${o(exception)}`;
   }
 
   const unreadCountElement = sidebarItem.querySelector(`[data-count-for="#${tag}"]`);

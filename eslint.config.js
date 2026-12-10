@@ -67,6 +67,21 @@ export default [
   { files: ['src/main_world/**'], rules: { 'jsdoc/require-jsdoc': 'off' } },
 
   /**
+   * Enforce usage of customised console utilities over raw console calls, except in boot scripts.
+   * @see https://github.com/AprilSylph/XKit-Rewritten/blob/master/src/utils/console.js
+   */
+  {
+    files: ['src/features/**', 'src/utils/**'],
+    ignores: [
+      'src/utils/console.js',
+      'src/features/accesskit/index.js',
+      'src/features/no_recommended/index.js',
+      'src/features/tweaks/index.js',
+    ],
+    rules: { 'no-console': ['warn'] },
+  },
+
+  /**
    * Require JSDoc on functions exported from utils.
    */
   {

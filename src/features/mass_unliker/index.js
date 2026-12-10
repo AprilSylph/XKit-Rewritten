@@ -1,3 +1,4 @@
+import { error, o, s } from '../../utils/console.js';
 import { dom } from '../../utils/dom.js';
 import { showModal, modalCancelButton, modalCompleteButton, showErrorModal } from '../../utils/modals.js';
 import { addSidebarItem, removeSidebarItem } from '../../utils/sidebar.js';
@@ -39,7 +40,7 @@ const unlikePosts = async function () {
       ]);
       unlikedCount++;
     } catch (exception) {
-      console.error(exception);
+      error`Mass Unliker failed to unlike post with ID ${s(id)}: ${o(exception)}`;
       failureCount++;
     }
   }
@@ -48,7 +49,7 @@ const unlikePosts = async function () {
     title: 'All done!',
     message: [
       `Unliked ${unlikedCount} posts.\n`,
-      `Failed to unlike ${failureCount} posts.\n\n`,
+      `Failed to unlike ${failureCount} posts.\n`,
       dom('small', null, null, ['You may still have some likes due to quirks with the Tumblr API.']),
     ],
     buttons: [

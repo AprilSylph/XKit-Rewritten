@@ -1,3 +1,4 @@
+import { error, o } from './console.js';
 import { apiFetch } from './tumblr_helpers.js';
 
 // These paths have the same parameters as Tumblr's fetches for these resources,
@@ -15,12 +16,12 @@ const [
   fetchedUserInfo,
   fetchedCommunitiesInfo,
 ] = await Promise.all([
-  apiFetch(userInfoResource, options).catch((error) => {
-    console.error(error);
+  apiFetch(userInfoResource, options).catch((reason) => {
+    error`Could not fetch userInfoResource: ${o(reason)}`;
     return { response: {} };
   }),
-  apiFetch(communitiesResource, options).catch((error) => {
-    console.error(error);
+  apiFetch(communitiesResource, options).catch((reason) => {
+    error`Could not fetch communitiesResource: ${o(reason)}`;
     return { response: [] };
   }),
 ]);

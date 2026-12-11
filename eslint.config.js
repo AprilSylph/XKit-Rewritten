@@ -80,4 +80,20 @@ export default [
     ],
     rules: { 'no-console': ['warn'] },
   },
+
+  /**
+   * Require JSDoc on functions exported from utils.
+   */
+  {
+    files: ['src/utils/**'],
+    rules: {
+      'jsdoc/require-jsdoc': [
+        'warn',
+        {
+          publicOnly: true,
+          require: { FunctionDeclaration: true, FunctionExpression: true, ArrowFunctionExpression: true },
+        },
+      ],
+    },
+  },
 ];

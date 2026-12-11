@@ -80,6 +80,7 @@ export const filterPostElements = function (postElements, { excludeClass, timeli
         if (postElement.classList.contains(excludeClass)) return false;
         postElement.classList.add(excludeClass);
       }
+
       return true;
     });
 };

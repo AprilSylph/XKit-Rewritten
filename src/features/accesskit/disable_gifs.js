@@ -52,6 +52,24 @@ export const styleElement = buildStyle(`
   top: 50%;
   transform: translateY(-50%);
 }
+[${labelSizeAttribute}="micro"][${labelAttribute}="after"]::after,
+[${labelSizeAttribute}="micro"][${labelAttribute}="before"]::before {
+  font-size: 0.4rem;
+}
+[${labelSizeAttribute}="avatar"][${labelAttribute}="after"]::after,
+[${labelSizeAttribute}="avatar"][${labelAttribute}="before"]::before {
+  font-size: 0.5rem;
+}
+[${labelSizeAttribute}="subAvatar"][${labelAttribute}="after"]::after,
+[${labelSizeAttribute}="subAvatar"][${labelAttribute}="before"]::before {
+  font-size: 0.3rem;
+}
+[${labelSizeAttribute}="blogViewAvatar"][${labelAttribute}="after"]::after,
+[${labelSizeAttribute}="blogViewAvatar"][${labelAttribute}="before"]::before {
+  font-size: 0.8rem;
+  top: 1.5ch;
+  right: 1.5ch;
+}
 
 .${canvasClass} {
   position: absolute;
@@ -104,6 +122,12 @@ const addLabel = (element, inside = false) => {
     target.clientWidth && target.clientWidth <= 150 && target.setAttribute(labelSizeAttribute, 'mini');
     target.clientHeight && target.clientHeight <= 50 && target.setAttribute(labelSizeAttribute, 'mini');
     target.clientHeight && target.clientHeight <= 30 && target.setAttribute(labelSizeAttribute, 'hr');
+
+    target.querySelector(keyToCss('avatarImage')) && target.setAttribute(labelSizeAttribute, 'avatar');
+    target.querySelector(keyToCss('subAvatarImage')) && target.setAttribute(labelSizeAttribute, 'subAvatar');
+    target.closest(`${keyToCss('headerContent')} > a`) && target.setAttribute(labelSizeAttribute, 'blogViewAvatar');
+
+    target.clientWidth && target.clientWidth <= 37 && target.setAttribute(labelSizeAttribute, 'micro');
   }
 };
 
@@ -196,7 +220,7 @@ const pauseGif = async function (gifElement) {
 /** @type {(gifElements: HTMLImageElement[]) => void} */
 const processGifs = function (gifElements) {
   gifElements.forEach(gifElement => {
-    if (gifElement.closest(`${keyToCss('avatarImage', 'subAvatarImage', 'recentBlogAvatar')}, .block-editor-writing-flow`)) return;
+    if (gifElement.closest('.block-editor-writing-flow')) return;
 
     const pausedGifElements = [...gifElement.parentNode.querySelectorAll(`.${canvasClass}`)];
     if (pausedGifElements.length) {
@@ -276,6 +300,7 @@ export const main = async function () {
         'figure' // post image/imageset; recommended blog carousel entry; blog view sidebar "more like this"; post in grid view; blog card modal post entry
       },
       ${keyToCss(
+        'avatarWrapper', // avatar
         'linkCard', // post link element
         'messageImage', // direct message attached image
         'messagePost', // direct message linked post

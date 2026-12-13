@@ -3,10 +3,10 @@ import { keyToCss } from '../../utils/css_map.js';
 import { filterPostElements, getTimelineItemWrapper, postSelector } from '../../utils/interface.js';
 import { onNewPosts, pageModifications } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
-import { followingTimelineFilter, followingTimelineSelector, timelineSelector } from '../../utils/timeline_id.js';
+import { dashboardTimelineFilter, dashboardTimelineSelector, timelineSelector } from '../../utils/timeline_id.js';
 
 const excludeAttribute = 'data-seen-posts-done';
-const timeline = followingTimelineFilter;
+const timeline = dashboardTimelineFilter;
 const includeFiltered = true;
 
 const dimAttribute = 'data-seen-posts-seen';
@@ -14,7 +14,7 @@ const onlyDimAvatarsClass = 'xkit-seen-posts-only-dim-avatar';
 const hideClass = 'xkit-seen-posts-hide';
 const lengthenedClass = 'xkit-seen-posts-lengthened';
 
-const softRefreshLoaderSelector = `${followingTimelineSelector} ${keyToCss('container')}:has(~ div ${postSelector}) > ${keyToCss('knightRiderLoader')}`;
+const softRefreshLoaderSelector = `${dashboardTimelineSelector} ${keyToCss('container')}:has(~ div ${postSelector}) > ${keyToCss('knightRiderLoader')}`;
 
 const storageKey = 'seen_posts.seenPosts';
 let seenPosts = [];
@@ -49,7 +49,7 @@ const markAsSeen = (element) => {
 };
 
 const lengthenTimelines = () =>
-  [...document.querySelectorAll(followingTimelineSelector)].forEach(timelineElement => {
+  [...document.querySelectorAll(dashboardTimelineSelector)].forEach(timelineElement => {
     if (!timelineElement.querySelector(keyToCss('manualPaginatorButtons'))) {
       timelineElement.classList.add(lengthenedClass);
     }

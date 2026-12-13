@@ -32,6 +32,12 @@ export const forYouTimelineFilter = ({ dataset: { timeline, timelineId } }) =>
   timelineId === '/dashboard/stuff_for_you' ||
   timelineId?.startsWith('for-you-');
 
+export const yourTagsTimelineFilter = ({ dataset: { timeline, timelineId } }) =>
+  timeline?.startsWith('/v2/timeline/hubs') ||
+  timelineId === '/dashboard/hubs' ||
+  timelineId?.startsWith('your-tags-') ||
+  timelineId?.startsWith('hubs-');
+
 // Matches the given blog's timelines, including subpages such as drafts or in-blog searches.
 export const blogTimelineFilter = blogName =>
   ({ dataset: { timeline, timelineId } }) =>
@@ -99,3 +105,26 @@ export const anyCommunityTimelineFilter = ({ dataset: { timeline, timelineId } }
 
 export const communitiesTimelineFilter = ({ dataset: { timeline, timelineId } }) =>
   timelineId === 'communities-for_you';
+
+// Dashboard tabs which collate posts from multiple blogs and/or tags, rather than showing a single blog's posts.
+export const dashboardTimelineFilter = timelineElement =>
+  followingTimelineFilter(timelineElement) ||
+  forYouTimelineFilter(timelineElement) ||
+  yourTagsTimelineFilter(timelineElement) ||
+  blogSubsTimelineFilter(timelineElement);
+
+export const dashboardTimelineSelector = createSelector(
+  `[data-timeline="${'/v2/timeline/dashboard'}"]`,
+  `[data-timeline-id="${'/dashboard/following'}"]`,
+  `[data-timeline-id^="${'following-'}"]`,
+  `[data-timeline^="${'/v2/tabs/for_you'}"]`,
+  `[data-timeline-id="${'/dashboard/stuff_for_you'}"]`,
+  `[data-timeline-id^="${'for-you-'}"]`,
+  `[data-timeline^="${'/v2/timeline/hubs'}"]`,
+  `[data-timeline-id="${'/dashboard/hubs'}"]`,
+  `[data-timeline-id^="${'your-tags-'}"]`,
+  `[data-timeline-id^="${'hubs-'}"]`,
+  `[data-timeline="${'/v2/timeline?which=blog_subscriptions'}"]`,
+  `[data-which="${'blog_subscriptions'}"]`,
+  `[data-timeline-id="${'/dashboard/blog_subs'}"]`,
+);

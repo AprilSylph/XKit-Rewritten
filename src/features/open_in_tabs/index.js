@@ -2,7 +2,7 @@ import { keyToCss } from '../../utils/css_map.js';
 
 const newTabLinkSelector = ':any-link[role="link"][target="_blank"]';
 const columnOptionsSelector = keyToCss('columnOptions');
-const menuItemLinkSelector = ':any-link[role="menuitem"]';
+const menuItemLinkSelector = ':any-link[role="menuitem"]:not([href^="/reblog/"])';
 const blogViewLinkSelector = ':any-link[href^="/blog/view/"]';
 
 /** @type {(event: PointerEvent) => void} */

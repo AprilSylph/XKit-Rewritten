@@ -1,25 +1,15 @@
 import { removeElementsById } from './cleanup.js';
 import { keyToCss } from './css_map.js';
-import { dom } from './dom.js';
+import { div, dom, svg, use } from './dom.js';
 import { blogViewSelector, displayContentsUnlessDisabledAttr } from './interface.js';
 import { pageModifications } from './mutations.js';
 
 removeElementsById('xkit-sidebar');
 
-const sidebarItems = dom('div', { id: 'xkit-sidebar', [displayContentsUnlessDisabledAttr]: '' });
+const sidebarItems = div({ id: 'xkit-sidebar', [displayContentsUnlessDisabledAttr]: '' });
 const conditions = new Map();
 
-const carrotSvg = dom('svg', {
-  xmlns: 'http://www.w3.org/2000/svg',
-  viewBox: '0 0 13 20.1',
-  width: '12',
-  height: '12',
-}, null, [
-  dom('path', {
-    xmlns: 'http://www.w3.org/2000/svg',
-    d: 'M0 2.9l7.2 7.2-7.1 7.1L3 20.1l7.1-7.1 2.9-2.9L2.9 0 0 2.9',
-  }),
-]);
+const carrotSvg = svg({ height: '16', width: '16' }, [use({ href: '#managed-icon__ds-ui-chevron-right-16' })]);
 
 /**
  * @typedef {object} sidebarRowOptions

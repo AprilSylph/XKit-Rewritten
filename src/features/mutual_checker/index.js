@@ -6,7 +6,7 @@ import { translate } from '../../utils/language_data.js';
 import { onNewPosts, onNewNotifications, pageModifications } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
 import { blogData, notificationObject, timelineObject } from '../../utils/react_props.js';
-import { followingTimelineSelector } from '../../utils/timeline_id.js';
+import { followingTimelineSelector, timelineSelector } from '../../utils/timeline_id.js';
 import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
@@ -97,6 +97,10 @@ const addIcons = function (postElements) {
       const iconTarget = getPopoverWrapper(postAttribution) ?? postAttribution;
       iconTarget?.before(createIcon(isMutual, blogName));
     } else if (showOnlyMutuals) {
+      // This feature currently does not support grid ("thumbnails") view in Tumblr Patio.
+      const timelineElement = postElement.closest(timelineSelector);
+      if (timelineElement.querySelector(`:scope > ${keyToCss('gridded')}`)) return;
+
       getTimelineItemWrapper(postElement)?.toggleAttribute(hiddenAttribute, true);
     }
   });

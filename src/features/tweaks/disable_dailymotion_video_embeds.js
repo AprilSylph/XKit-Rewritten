@@ -1,4 +1,3 @@
-import { removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
 import { a, img, svg, use } from '../../utils/dom.js';
 import { inject } from '../../utils/inject.js';
@@ -6,7 +5,6 @@ import { buildStyle } from '../../utils/interface.js';
 import { pageModifications } from '../../utils/mutations.js';
 
 const placeholderClass = 'tweaks-disable-dailymotion-placeholder';
-const originalSrcAttribute = 'data-tweaks-disable-dailymotion-original-src';
 
 export const styleElement = buildStyle(`
 .${placeholderClass} {
@@ -33,11 +31,11 @@ const processVideoIframes = videoIframes =>
   videoIframes.forEach(async videoIframe => {
     const block = await inject('/main_world/unbury_content_block.js', [], videoIframe);
     if (
-      videoIframe.hasAttribute(originalSrcAttribute) === false &&
+      videoIframe.parentElement.querySelector(`.${placeholderClass}`) === null &&
       block?.type === 'video' &&
       block?.provider === 'dailymotion'
     ) {
-      videoIframe.setAttribute(originalSrcAttribute, videoIframe.src);
+      videoIframe.originalSrc ??= videoIframe.src;
       videoIframe.src = 'about:blank';
       videoIframe.after(
         a({ class: placeholderClass, href: block.url, target: '_blank' }, [
@@ -55,11 +53,11 @@ export const main = async function () {
 export const clean = async function () {
   pageModifications.unregister(processVideoIframes);
 
-  removeElementsByClassName(placeholderClass);
-
-  [...document.querySelectorAll(`[${originalSrcAttribute}]`)]
-    .forEach(videoIframe => {
-      videoIframe.src = videoIframe.getAttribute(originalSrcAttribute);
-      videoIframe.removeAttribute(originalSrcAttribute);
+  [...document.querySelectorAll(`.${placeholderClass}`)]
+    .forEach(placeholder => {
+      if (placeholder.previousElementSibling.originalSrc) {
+        placeholder.previousElementSibling.src = placeholder.previousElementSibling.originalSrc;
+      }
+      placeholder.remove();
     });
 };

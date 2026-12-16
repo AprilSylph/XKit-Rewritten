@@ -1,3 +1,4 @@
+import { removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
 import { a, img, svg, use } from '../../utils/dom.js';
 import { inject } from '../../utils/inject.js';
@@ -5,6 +6,7 @@ import { buildStyle } from '../../utils/interface.js';
 import { pageModifications } from '../../utils/mutations.js';
 
 const placeholderClass = 'tweaks-disable-dailymotion-placeholder';
+const originalSrcAttribute = 'data-tweaks-disable-dailymotion-original-src';
 
 export const styleElement = buildStyle(`
 .${placeholderClass} {
@@ -26,16 +28,23 @@ export const styleElement = buildStyle(`
 }
 `);
 
+/** @type {(videoIframes: HTMLIFrameElement[]) => void} */
 const processVideoIframes = videoIframes =>
   videoIframes.forEach(async videoIframe => {
     const block = await inject('/main_world/unbury_content_block.js', [], videoIframe);
-    if (block && block.type === 'video' && block.provider === 'dailymotion') {
-      const placeholder = a({ class: placeholderClass, href: block.url, target: '_blank' }, [
-        block?.poster?.[0]?.url ? img({ src: block.poster[0].url }) : '',
-        svg({}, [use({ href: '#managed-icon__play-cropped' })]),
-      ]);
-      placeholder.replacedContent = videoIframe;
-      videoIframe.replaceWith(placeholder);
+    if (
+      videoIframe.hasAttribute(originalSrcAttribute) === false &&
+      block?.type === 'video' &&
+      block?.provider === 'dailymotion'
+    ) {
+      videoIframe.setAttribute(originalSrcAttribute, videoIframe.src);
+      videoIframe.src = 'about:blank';
+      videoIframe.after(
+        a({ class: placeholderClass, href: block.url, target: '_blank' }, [
+          block?.poster?.[0]?.url ? img({ src: block.poster[0].url }) : '',
+          svg({}, [use({ href: '#managed-icon__play-cropped' })]),
+        ]),
+      );
     }
   });
 
@@ -46,10 +55,11 @@ export const main = async function () {
 export const clean = async function () {
   pageModifications.unregister(processVideoIframes);
 
-  [...document.querySelectorAll(`.${placeholderClass}`)]
-    .forEach(placeholder => {
-      if (placeholder.replacedContent) {
-        placeholder.replaceWith(placeholder.replacedContent);
-      }
+  removeElementsByClassName(placeholderClass);
+
+  [...document.querySelectorAll(`[${originalSrcAttribute}]`)]
+    .forEach(videoIframe => {
+      videoIframe.src = videoIframe.getAttribute(originalSrcAttribute);
+      videoIframe.removeAttribute(originalSrcAttribute);
     });
 };

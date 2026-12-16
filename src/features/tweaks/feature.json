@@ -115,6 +115,11 @@
       "label": "Hide the floating “New posts” indicator button on the dashboard",
       "default": false,
       "inherit": "tweaks.preferences.no_where_were_we"
+    },
+    "disable_dailymotion_video_embeds": {
+      "type": "checkbox",
+      "label": "Disable Dailymotion video embeds",
+      "default": false
     }
   }
 }

@@ -10,6 +10,7 @@ export const styleElement = buildStyle(`
 .${placeholderClass} {
   position: absolute;
   inset: 0;
+  background-color: var(--content-tint-heavy);
 }
 .${placeholderClass} > img {
   width: 100%;
@@ -28,9 +29,9 @@ export const styleElement = buildStyle(`
 const processVideoIframes = videoIframes =>
   videoIframes.forEach(async videoIframe => {
     const block = await inject('/main_world/unbury_content_block.js', [], videoIframe);
-    if (block && block.type === 'video' && block.provider === 'dailymotion' && block?.poster?.[0]?.url) {
+    if (block && block.type === 'video' && block.provider === 'dailymotion') {
       const placeholder = a({ class: placeholderClass, href: block.url, target: '_blank' }, [
-        img({ src: block.poster[0].url }),
+        block?.poster?.[0]?.url ? img({ src: block.poster[0].url }) : '',
         svg({}, [use({ href: '#managed-icon__play-cropped' })]),
       ]);
       placeholder.replacedContent = videoIframe;

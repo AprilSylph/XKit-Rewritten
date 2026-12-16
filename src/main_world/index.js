@@ -22,6 +22,7 @@ const moduleLoaders = new Map([
   ['/main_world/navigate.js', () => import('./navigate.js')],
   ['/main_world/post_request.js', () => import('./post_request.js')],
   ['/main_world/unbury_blog.js', () => import('./unbury_blog.js')],
+  ['/main_world/unbury_content_block.js', () => import('./unbury_content_block.js')],
   ['/main_world/unbury_mobile_badge_data.js', () => import('./unbury_mobile_badge_data.js')],
   ['/main_world/unbury_notification.js', () => import('./unbury_notification.js')],
   ['/main_world/unbury_timeline_object.js', () => import('./unbury_timeline_object.js')],

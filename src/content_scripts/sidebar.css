@@ -2,17 +2,19 @@
   width: 100%;
   margin-bottom: 38px;
 
+  color: var(--chrome-fg);
   font-family: var(--font-family);
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 400;
-  line-height: 1.333;
+  line-height: 1.5;
 }
 
 .with-top-margin > .xkit-sidebar-item {
   margin-top: 38px;
 }
 .in-flex-container > .xkit-sidebar-item {
-  margin-block: 5px;
+  /* 38px intended gap - 20px flex gap = 18px total make-up margin ÷ 2 = 9px each side */
+  margin-block: 9px;
 }
 
 .xkit-sidebar-item > h1 {
@@ -20,49 +22,47 @@
   flex-direction: row;
   justify-content: space-between;
   align-items: center;
-  padding: 0 10px 10px;
-  border-bottom: 2px solid rgba(var(--white-on-dark), 0.13);
+  column-gap: 5px;
 
-  color: rgb(var(--white-on-dark));
-  font-family: var(--font-family);
+  padding-block: 0;
+  padding-inline: 8px;
+
   font-size: 1.3125rem;
   font-weight: 700;
   line-height: 1.2;
 }
 
 .xkit-sidebar-item > h1::after {
+  color: var(--chrome-fg-tertiary);
   content: "XKit";
   font-size: 0.875rem;
   font-weight: normal;
-  opacity: 0.65;
 }
 
-.xkit-sidebar-item ul,
-.xkit-sidebar-item li {
-  padding: 0;
-  margin: 0;
-
+.xkit-sidebar-item :is(ul, li) {
   list-style: none;
 }
 
 .xkit-sidebar-item ul {
-  color: rgb(var(--white-on-dark));
-}
-
-.xkit-sidebar-item li {
-  padding: 5px 10px;
-}
-
-.xkit-sidebar-item li:hover {
-  background-color: rgba(var(--white-on-dark), 0.07);
+  width: 100%;
+  padding-block-start: 8px;
+  padding-block-end: 0;
+  padding-inline: 0;
+  margin: 0;
+  overflow-y: hidden;
 }
 
 .xkit-sidebar-item li a {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  column-gap: 5px;
+
+  box-sizing: border-box;
   width: 100%;
-  min-height: 36px;
+  min-height: 41px;
+  padding-block: 4px;
+  padding-inline: 8px;
 
   color: inherit;
   cursor: pointer;
@@ -70,21 +70,24 @@
   text-align: left;
   text-decoration: none;
 }
+.xkit-sidebar-item li a:hover {
+  background-color: var(--chrome-tint);
+}
+.xkit-sidebar-item li a:active {
+  background-color: var(--chrome-tint-strong);
+}
+
+.xkit-sidebar-item :is(svg, .count) {
+  flex-grow: 0;
+  flex-shrink: 0;
+}
 
 .xkit-sidebar-item svg {
-  fill: rgba(var(--white-on-dark), 0.65);
+  fill: var(--chrome-fg-secondary);
 }
 
 .xkit-sidebar-item .count {
-  display: inline-block;
-  margin-left: 5px;
-
-  color: rgba(var(--white-on-dark), 0.65);
-  font-family: var(--font-family);
-  font-size: 1rem;
-  font-weight: 400;
-  line-height: 1.5;
-  text-align: right;
+  color: var(--chrome-fg-secondary);
 }
 
 nav .xkit-sidebar-item {

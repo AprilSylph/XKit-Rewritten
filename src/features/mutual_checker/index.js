@@ -15,6 +15,7 @@ const mutualsClass = 'from-mutual';
 const postAttributionSelector = 'header a[rel="author"]';
 
 const hiddenAttribute = 'data-mutual-checker-only-mutuals-hidden';
+const onlyMutualsIndicatorClass = 'xkit-mutual-checker-only-mutuals-indicator';
 const lengthenedAttribute = 'data-mutual-checker-only-mutuals-lengthened';
 
 const onlyMutualsStyleElement = buildStyle(`${notificationSelector}:not([data-mutuals]) { display: none !important; }`);
@@ -50,6 +51,18 @@ const styleElement = buildStyle(`
     height: 0;
   }
 
+  .${onlyMutualsIndicatorClass} {
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    border-radius: 6px;
+
+    background: var(--chrome-panel);
+    color: var(--chrome-fg-secondary);
+  }
+
   ${keyToCss('blogCardBlogLink')} {
     display: flex;
   }
@@ -77,7 +90,19 @@ const processNotifications = (notificationElements) => {
 
 const processTimelines = timelineElements =>
   new Set(timelineElements).forEach(timelineElement => {
-    if (showOnlyMutuals && timelineElement?.matches(followingTimelineSelector)) {
+    if (
+      showOnlyMutuals &&
+      timelineElement?.matches(followingTimelineSelector) &&
+      timelineElement.querySelector(`.${onlyMutualsIndicatorClass}`) === null
+    ) {
+      timelineElement.querySelector(keyToCss('scrollContainer', 'gridded')).before(
+        div({ class: onlyMutualsIndicatorClass }, [
+          svg({ class: mutualIconClass, fill: 'currentColor', viewBox: '0 0 1000 1000' }, [
+            path({ d: drawPathMutuals }),
+          ]),
+          'Only showing posts from mutuals.',
+        ]),
+      );
       timelineElement.toggleAttribute(
         lengthenedAttribute,
         timelineElement.querySelector(keyToCss('manualPaginatorButtons')) === null,
@@ -219,6 +244,7 @@ export const clean = async function () {
   styleElement.remove();
 
   removeAttribute(hiddenAttribute);
+  removeElementsByClassName(onlyMutualsIndicatorClass);
   removeAttribute(lengthenedAttribute);
 
   removeClassName(mutualsClass);

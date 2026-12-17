@@ -1,19 +1,21 @@
 import { removeAttribute, removeClassName, removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
-import { path, svg, title, use } from '../../utils/dom.js';
+import { div, path, svg, title, use } from '../../utils/dom.js';
 import { buildStyle, getTimelineItemWrapper, filterPostElements, getPopoverWrapper, notificationSelector } from '../../utils/interface.js';
 import { translate } from '../../utils/language_data.js';
 import { onNewPosts, onNewNotifications, pageModifications } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
 import { blogData, notificationObject, timelineObject } from '../../utils/react_props.js';
-import { followingTimelineSelector } from '../../utils/timeline_id.js';
+import { followingTimelineSelector, timelineSelector } from '../../utils/timeline_id.js';
 import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
 const mutualIconClass = 'xkit-mutual-icon';
-const hiddenAttribute = 'data-mutual-checker-hidden';
 const mutualsClass = 'from-mutual';
 const postAttributionSelector = 'header a[rel="author"]';
+
+const hiddenAttribute = 'data-mutual-checker-only-mutuals-hidden';
+const lengthenedAttribute = 'data-mutual-checker-only-mutuals-lengthened';
 
 const onlyMutualsStyleElement = buildStyle(`${notificationSelector}:not([data-mutuals]) { display: none !important; }`);
 
@@ -73,11 +75,23 @@ const processNotifications = (notificationElements) => {
   });
 };
 
+const processTimelines = timelineElements =>
+  new Set(timelineElements).forEach(timelineElement => {
+    if (showOnlyMutuals && timelineElement?.matches(followingTimelineSelector)) {
+      timelineElement.toggleAttribute(
+        lengthenedAttribute,
+        timelineElement.querySelector(keyToCss('manualPaginatorButtons')) === null,
+      );
+    }
+  });
+
 const alreadyProcessed = postElement =>
   postElement.classList.contains(mutualsClass) &&
   postElement.querySelector(`.${mutualIconClass}`);
 
 const addIcons = function (postElements) {
+  processTimelines(postElements.map(postElement => postElement.closest(timelineSelector)));
+
   filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
     if (alreadyProcessed(postElement)) return;
 
@@ -204,7 +218,9 @@ export const clean = async function () {
   }
   styleElement.remove();
 
-  removeClassName(mutualsClass);
   removeAttribute(hiddenAttribute);
+  removeAttribute(lengthenedAttribute);
+
+  removeClassName(mutualsClass);
   removeElementsByClassName(mutualIconClass);
 };

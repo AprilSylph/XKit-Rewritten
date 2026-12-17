@@ -68,7 +68,8 @@ export const anyPostPermalinkTimelineFilter = postPermalinkTimelineFilter(anyPos
 export const blogSubsTimelineFilter = ({ dataset: { timeline, which, timelineId } }) =>
   timeline === '/v2/timeline?which=blog_subscriptions' ||
   which === 'blog_subscriptions' ||
-  timelineId === '/dashboard/blog_subs';
+  timelineId === '/dashboard/blog_subs' ||
+  timelineId?.match(exactly(`blog-subs-${uuidV4}`));
 
 export const blogpackTimelineFilter = ({ dataset: { timeline, which } }) =>
   timeline?.includes('blogpack') ||

@@ -60,7 +60,7 @@
 
   box-sizing: border-box;
   width: 100%;
-  min-height: 41px;
+  min-height: 48px;
   padding-block: 4px;
   padding-inline: 8px;
 
@@ -69,6 +69,11 @@
   font: inherit;
   text-align: left;
   text-decoration: none;
+}
+@media (pointer: fine) {
+  .xkit-sidebar-item li a {
+    min-height: 41px;
+  }
 }
 .xkit-sidebar-item li a:hover {
   background-color: var(--chrome-tint);
@@ -97,6 +102,12 @@ nav .xkit-sidebar-item {
   font-weight: 400;
   line-height: 1.33333;
 }
+@media (pointer: fine) {
+  nav .xkit-sidebar-item {
+    font-size: 1rem;
+    line-height: 1.5;
+  }
+}
 
 nav .xkit-sidebar-item > h1 {
   padding-block: 12px;
@@ -119,22 +130,16 @@ nav .xkit-sidebar-item li a {
 
   color: var(--chrome-fg-secondary);
 }
+@media (pointer: fine) {
+  nav .xkit-sidebar-item li a {
+    min-height: 35px;
+    padding-block: 4px;
+  }
+}
 nav .xkit-sidebar-item li a:active {
   background-color: unset;
   color: var(--chrome-fg);
 }
 nav .xkit-sidebar-item li a:hover {
   background-color: var(--chrome-tint);
-}
-
-@media (pointer: fine) {
-  nav .xkit-sidebar-item {
-    font-size: 1rem;
-    line-height: 1.5;
-  }
-
-  nav .xkit-sidebar-item li a {
-    min-height: 35px;
-    padding-block: 4px;
-  }
 }

@@ -133,6 +133,7 @@ const getIsFollowing = async (blogName, element) => {
   return following[blogName];
 };
 
+const observers = new Set();
 const waitForViewportIntersection = (element, rootMargin) =>
   new Promise(resolve => {
     const observer = new IntersectionObserver(
@@ -140,10 +141,12 @@ const waitForViewportIntersection = (element, rootMargin) =>
         if (entries.some(({ isIntersecting }) => isIntersecting)) {
           resolve();
           observer.disconnect();
+          observers.delete(observer);
         }
       },
       { rootMargin },
     );
+    observers.add(observer);
     observer.observe(element);
   });
 
@@ -196,6 +199,9 @@ const createIcon = (isMutual, blogName, color = 'var(--content-fg)') =>
       ]));
 
 export const clean = async function () {
+  observers.forEach(observer => observer.disconnect());
+  observers.clear();
+
   onNewPosts.removeListener(addIcons);
   pageModifications.unregister(addBlogCardIcons);
   if (showOnlyMutualNotifications) {

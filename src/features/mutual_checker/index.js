@@ -79,8 +79,6 @@ const alreadyProcessed = postElement =>
 
 const addIcons = function (postElements) {
   filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
-    if (alreadyProcessed(postElement)) return;
-
     const postAttribution = postElement.querySelector(postAttributionSelector);
     const blogName = postAttribution?.textContent.trim();
     if (userBlogNames.includes(blogName)) return;
@@ -91,6 +89,8 @@ const addIcons = function (postElements) {
     const isMutual = followingBlog
       ? await getIsFollowingYou(blogName, postElement)
       : false;
+
+    if (alreadyProcessed(postElement)) return;
 
     if (isMutual) {
       postElement.classList.add(mutualsClass);

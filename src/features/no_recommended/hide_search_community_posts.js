@@ -7,11 +7,12 @@ import { joinedCommunityUuids } from '../../utils/user.js';
 
 const timeline = searchPostsTimelineFilter;
 const includeFiltered = true;
+const includeGridThumbnails = true;
 
 const { hidePost, showPosts } = createPostHideFunctions({ id: 'no-recommended-community-posts' });
 
 const processPosts = postElements =>
-  filterPostElements(postElements, { timeline, includeFiltered }).forEach(async postElement => {
+  filterPostElements(postElements, { timeline, includeFiltered, includeGridThumbnails }).forEach(async postElement => {
     const { community } = await timelineObject(postElement);
     if (community && !joinedCommunityUuids.includes(community.uuid)) {
       hidePost(postElement);

@@ -1,7 +1,8 @@
 import { keyToCss } from '../../utils/css_map.js';
 
-const newTabLinkSelector = ':any-link[role="link"][target="_blank"]';
 const columnOptionsSelector = keyToCss('columnOptions');
+
+const newTabLinkSelector = ':any-link[role="link"][target="_blank"]';
 const menuItemLinkSelector = ':any-link[role="menuitem"]';
 const blogViewLinkSelector = ':any-link[href^="/blog/view/"]';
 
@@ -12,20 +13,22 @@ const onDocumentClick = event => {
   const linkElement = event.target.closest(':any-link');
   if (!linkElement) return;
 
+  // Do not intercept clicks when adding a blog column to Patio.
+  if (linkElement.closest(columnOptionsSelector) !== null) return;
+
   // Force browser-default behaviour for links which
   // open in new tabs and do not need special handling.
   if (
-    event.target.closest(newTabLinkSelector) !== null &&
-    event.target.closest(columnOptionsSelector) === null &&
-    event.target.closest(menuItemLinkSelector) === null &&
-    event.target.closest(blogViewLinkSelector) === null
+    linkElement.matches(newTabLinkSelector) &&
+    !linkElement.matches(menuItemLinkSelector) &&
+    !linkElement.matches(blogViewLinkSelector)
   ) {
     event.stopPropagation();
     return;
   }
 
   // Force all menu item links to open in a new tab...
-  if (event.target.closest(menuItemLinkSelector) !== null) {
+  if (linkElement.matches(menuItemLinkSelector)) {
     const { pathname } = new URL(linkElement.href);
 
     // ...except those which are definitely not links to blogs/posts.
@@ -47,7 +50,7 @@ const onDocumentClick = event => {
   // Force blog view links to open the equivalent blog network address.
   // TODO: Update this for the new blog view URL format
   // https://github.com/AprilSylph/XKit-Rewritten/issues/751
-  if (event.target.closest(blogViewLinkSelector) !== null) {
+  if (linkElement.matches(blogViewLinkSelector)) {
     event.stopPropagation();
     event.preventDefault();
 

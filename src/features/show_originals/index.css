@@ -1,16 +1,18 @@
 [data-show-originals="on"] ~ div > [data-show-originals-hidden],
-[data-show-originals="on"] ~ div > div > [data-show-originals-hidden] {
+[data-show-originals="on"] ~ div > div > [data-show-originals-hidden] /* Masonry views */ {
   content: linear-gradient(transparent, transparent);
   height: 0;
 }
 
-[data-show-originals="on"] ~ div > [data-show-originals-grid-hidden] > div {
+[data-show-originals="on"] ~ div > [data-show-originals-grid-hidden] > div,
+[data-show-originals="on"] ~ div > div > [data-show-originals-grid-hidden] > div /* Grid views without endless scrolling */ {
   content: linear-gradient(transparent, transparent);
   height: 0;
   background: var(--chrome-panel);
   pointer-events: none;
 }
-[data-show-originals="on"] ~ div > [data-show-originals-grid-hidden] > button {
+[data-show-originals="on"] ~ div > [data-show-originals-grid-hidden] > button,
+[data-show-originals="on"] ~ div > div > [data-show-originals-grid-hidden] > button /* Grid views without endless scrolling */ {
   display: none;
 }
 

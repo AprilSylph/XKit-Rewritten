@@ -48,7 +48,8 @@ export const getPopoverWrapper = element => {
  * @property {TimelineFilter | TimelineFilter[]} [timeline] Filter results to matching timeline element children
  * @property {boolean} [noBlogView] Whether to exclude posts in the blog view modal
  * @property {boolean} [includeFiltered] Whether to include filtered posts
- * @property {boolean} [includeGridThumbnails] Whether to include post thumbnails in "thumbnails" (grid) views
+ * @property {boolean} [includeGridExpandedPosts] Whether to include posts expanded by clicking thumbnails in grid ("thumbnails") views
+ * @property {boolean} [includeGridThumbnails] Whether to include post thumbnail elements themselves, in grid ("thumbnails") views
  */
 
 /**
@@ -65,6 +66,7 @@ export const filterPostElements = function (
     timeline,
     noBlogView = false,
     includeFiltered = false,
+    includeGridExpandedPosts = true,
     includeGridThumbnails = false,
   } = {},
 ) {
@@ -76,10 +78,16 @@ export const filterPostElements = function (
     .filter(postElement => {
       if (!postElement) return false;
 
+      const timelineElement = postElement.closest(timelineSelector);
+
       if (timeline) {
-        const timelineElement = postElement.closest(timelineSelector);
         if (!timelineElement) return false;
         if (!timelineFilters.some(timelineFilter => timelineFilter(timelineElement))) return false;
+      }
+
+      if (!includeGridExpandedPosts) {
+        if (!timelineElement) return false;
+        if (timelineElement.querySelector(`:scope > ${keyToCss('gridded')}`)) return false;
       }
 
       if (noBlogView && postElement.matches(blogViewSelector)) return false;

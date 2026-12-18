@@ -11,7 +11,7 @@ const timeline = followingTimelineFilter;
 const includeFiltered = true;
 
 // This feature does not currently support grid ("thumbnails") view in Tumblr Patio.
-const includeGridThumbnails = false;
+const includeGridExpandedPosts = false;
 
 export const styleElement = buildStyle(`
 [${hiddenAttribute}]:not([${unHiddenAttribute}]) {
@@ -48,7 +48,7 @@ const precedingHiddenPosts = ({ previousElementSibling: previousElement }, count
 };
 
 const processPosts = async function (postElements) {
-  filterPostElements(postElements, { excludeClass, timeline, includeFiltered, includeGridThumbnails }).forEach(async postElement => {
+  filterPostElements(postElements, { excludeClass, timeline, includeFiltered, includeGridExpandedPosts }).forEach(async postElement => {
     const { recommendationReason } = await timelineObject(postElement);
     if (!recommendationReason) return;
 

@@ -10,7 +10,7 @@ const timeline = followingTimelineFilter;
 const includeFiltered = true;
 
 // This feature does not support grid ("thumbnails") view in Tumblr Patio.
-const includeGridThumbnails = false;
+const includeGridExpandedPosts = false;
 
 const dimAttribute = 'data-seen-posts-seen';
 const onlyDimAvatarsClass = 'xkit-seen-posts-only-dim-avatar';
@@ -61,7 +61,7 @@ const lengthenTimelines = () =>
 const dimPosts = function (postElements, reprocessPosts = false) {
   lengthenTimelines();
 
-  for (const postElement of filterPostElements(postElements, { timeline, includeFiltered, includeGridThumbnails })) {
+  for (const postElement of filterPostElements(postElements, { timeline, includeFiltered, includeGridExpandedPosts })) {
     const { id } = postElement.dataset;
     const timelineItem = getTimelineItemWrapper(postElement);
 

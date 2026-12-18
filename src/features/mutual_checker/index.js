@@ -166,7 +166,7 @@ const getIsFollowingYou = async (blogName, element) => {
 
     followingYou[blogName].then(isFollowingYou => channel.postMessage({ blogName, isFollowingYou }));
   }
-  return followingYou[blogName];
+  return true;
 };
 
 export const main = async function () {

@@ -38,8 +38,8 @@ const styleElement = buildStyle(`
     margin-top: 0;
     margin-left: 0;
     margin-right: 0.5ch;
+    flex: none;
 
-    /* fixes hover when covered by the "permalink" <a> element */
     isolation: isolate;
   }
 
@@ -95,7 +95,7 @@ const addIcons = function (postElements) {
     if (isMutual) {
       postElement.classList.add(mutualsClass);
       const iconTarget = getPopoverWrapper(postAttribution) ?? postAttribution;
-      iconTarget?.before(createIcon(isMutual, blogName));
+      iconTarget?.after(createIcon(isMutual, blogName));
     } else if (showOnlyMutuals) {
       getTimelineItemWrapper(postElement)?.toggleAttribute(hiddenAttribute, true);
     }
@@ -149,7 +149,6 @@ const waitForViewportIntersection = (element, rootMargin) =>
 
 const getIsFollowingYou = async (blogName, element) => {
   if (followingYou[blogName] === undefined) {
-    // Naturally throttle API requests (to an extent) by waiting for scroll
     await waitForViewportIntersection(element, '100% 0px');
 
     const blog = [

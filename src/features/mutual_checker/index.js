@@ -1,6 +1,6 @@
 import { removeAttribute, removeClassName, removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
-import { path, svg, title, use } from '../../utils/dom.js';
+import { div, path, svg, title, use } from '../../utils/dom.js';
 import { buildStyle, getTimelineItemWrapper, filterPostElements, getPopoverWrapper, notificationSelector } from '../../utils/interface.js';
 import { translate } from '../../utils/language_data.js';
 import { onNewPosts, onNewNotifications, pageModifications } from '../../utils/mutations.js';
@@ -11,9 +11,11 @@ import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
 const mutualIconClass = 'xkit-mutual-icon';
-const hiddenAttribute = 'data-mutual-checker-hidden';
 const mutualsClass = 'from-mutual';
 const postAttributionSelector = 'header a[rel="author"]';
+
+const hiddenAttribute = 'data-mutual-checker-only-mutuals-hidden';
+const onlyMutualsIndicatorClass = 'xkit-mutual-checker-only-mutuals-indicator';
 
 const onlyMutualsStyleElement = buildStyle(`${notificationSelector}:not([data-mutuals]) { display: none !important; }`);
 
@@ -48,6 +50,24 @@ const styleElement = buildStyle(`
     height: 0;
   }
 
+  .${onlyMutualsIndicatorClass} {
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    border-radius: 6px;
+
+    background: var(--chrome-panel);
+    color: var(--chrome-fg-secondary);
+  }
+
+  ${keyToCss('activityPopover')} .${onlyMutualsIndicatorClass} {
+    margin: 8px;
+    background: var(--content-tint-strong);
+    color: var(--content-fg-secondary);
+  }
+
   ${keyToCss('blogCardBlogLink')} {
     display: flex;
   }
@@ -63,7 +83,30 @@ const styleElement = buildStyle(`
   }
 `);
 
+const processNotificationTimelines = timelineElements =>
+  new Set(timelineElements).forEach(timelineElement => {
+    if (
+      showOnlyMutualNotifications &&
+      timelineElement.querySelector(`.${onlyMutualsIndicatorClass}`) === null
+    ) {
+      timelineElement.prepend(div({ class: onlyMutualsIndicatorClass }, [
+        svg({ class: mutualIconClass, fill: 'currentColor', viewBox: '0 0 1000 1000' }, [
+          path({ d: drawPathMutuals }),
+        ]),
+        'Only showing notifications from mutuals.',
+      ]));
+    }
+  });
+
 const processNotifications = (notificationElements) => {
+  processNotificationTimelines(
+    notificationElements.map(notificationElement =>
+      notificationElement.closest(keyToCss('activityPopover'))
+        ? notificationElement.closest('[data-activity-row]')?.parentElement
+        : notificationElement.closest(keyToCss('timeline')),
+    ),
+  );
+
   notificationElements.forEach(async notificationElement => {
     const notification = await notificationObject(notificationElement);
 
@@ -204,7 +247,9 @@ export const clean = async function () {
   }
   styleElement.remove();
 
-  removeClassName(mutualsClass);
   removeAttribute(hiddenAttribute);
+  removeElementsByClassName(onlyMutualsIndicatorClass);
+
+  removeClassName(mutualsClass);
   removeElementsByClassName(mutualIconClass);
 };

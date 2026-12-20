@@ -74,8 +74,8 @@ let newTab;
 
 const processNotifications = notifications => notifications.forEach(async notification => {
   const [notificationProps, tumblelogName] = await Promise.all([
-    inject('/main_world/get_notification_props.js', [], notification),
-    inject('/main_world/get_tumblelogname_prop.js', [], notification),
+    inject('/main_world/unbury_react_prop.js', ['notification'], notification),
+    inject('/main_world/unbury_react_prop.js', ['tumblelogName'], notification),
   ]);
 
   if (!['reply', 'reply_to_comment', 'note_mention'].includes(notificationProps.type === 'generic' ? notificationProps.subtype : notificationProps.type)) return;

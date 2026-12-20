@@ -8,7 +8,7 @@ import { primaryBlogName, userBlogNames, adminBlogNames } from './user.js';
  * @returns {Promise<object>} The post element's buried timelineObject property
  */
 export const timelineObject = postElement => {
-  postElement.timelineObjectPromise ??= inject('/main_world/unbury_timeline_object.js', [], postElement);
+  postElement.timelineObjectPromise ??= inject('/main_world/unbury_react_prop.js', ['timelineObject'], postElement);
   return postElement.timelineObjectPromise;
 };
 
@@ -26,7 +26,7 @@ export const trailItem = trailItemElement => {
  * @returns {Promise<object>} The notification's buried notification property
  */
 export const notificationObject = notificationElement => {
-  notificationElement.notificationObjectPromise ??= inject('/main_world/unbury_notification.js', [], notificationElement);
+  notificationElement.notificationObjectPromise ??= inject('/main_world/unbury_react_prop.js', ['notification'], notificationElement);
   return notificationElement.notificationObjectPromise;
 };
 

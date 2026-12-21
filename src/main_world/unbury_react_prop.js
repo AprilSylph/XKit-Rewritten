@@ -4,9 +4,9 @@ export default function unburyReactProp (propName) {
   let fiber = element[reactKey];
 
   while (fiber !== null) {
-    const props = fiber.memoizedProps || {};
-    if (props?.[propName] !== undefined) {
-      return props[propName];
+    const { [propName]: prop } = fiber.memoizedProps || {};
+    if (prop !== undefined) {
+      return prop;
     } else {
       fiber = fiber.return;
     }

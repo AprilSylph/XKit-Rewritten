@@ -98,7 +98,11 @@ const updateSidebarItemVisibility = () => [...sidebarItems.children]
   .forEach(sidebarItem => { sidebarItem.hidden = !conditions.get(sidebarItem)(); });
 
 const addSidebarToPage = (siblingCandidates) => {
-  if (/^\/settings/.test(location.pathname) || /^\/communities.*\/settings$/.test(location.pathname)) { return; }
+  if (
+    /^\/settings(?:\/|$)/.test(location.pathname) ||
+    /^\/domains(?:\/|$)/.test(location.pathname) ||
+    /^\/communities\/.*\/settings(?:\/|$)/.test(location.pathname)
+  ) return;
 
   updateSidebarItemVisibility();
 

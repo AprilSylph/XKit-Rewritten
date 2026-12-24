@@ -267,8 +267,6 @@ const onNoteCountClick = (event) => {
 
 const processPosts = (postElements) => postElements.forEach(async postElement => {
   const timelineObjectData = await timelineObject(postElement);
-  // test code
-  await new Promise(resolve => setTimeout(resolve, 250));
 
   [...postElement.querySelectorAll(engagementControlsSelector)]
     .forEach(async engagementControls => {

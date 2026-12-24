@@ -150,10 +150,18 @@ function onTagsInput ({ currentTarget }) {
     .replace(/ "/g, ' \u201C')
     .replace(/"/g, '\u201D');
 
-  // Check length
+  // Check length and count
   const tags = currentTarget.value.split(',').map(tag => tag.trim());
+  const uniqueTags = new Set(
+    [...tags, ...(reblogTag ? reblogTag.split(',') : [])]
+      .map(tag => tag.trim().toLowerCase())
+      .filter(Boolean),
+  );
   if (tags.some(tag => tag.length > 140)) {
     tagsInput.setCustomValidity('Tag is longer than 140 characters!');
+    tagsInput.reportValidity();
+  } else if (uniqueTags.size > 30) {
+    tagsInput.setCustomValidity('Posts cannot have more than 30 tags!');
     tagsInput.reportValidity();
   } else {
     tagsInput.setCustomValidity('');

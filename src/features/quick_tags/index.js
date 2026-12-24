@@ -20,6 +20,7 @@ let answerTag;
 let autoTagAsker;
 
 let controlButtonTemplate;
+let currentPostTags = [];
 
 export const styleElement = buildStyle(popoverStackingContextFix);
 
@@ -43,8 +44,16 @@ popupInput.addEventListener('input', doSmartQuotes);
 const checkLength = ({ currentTarget }) => {
   const { value } = currentTarget;
   const tags = value.split(',').map(tag => tag.trim());
+  const uniqueTags = new Set(
+    [...currentPostTags, ...tags]
+      .map(tag => tag.trim().toLowerCase())
+      .filter(Boolean),
+  );
   if (tags.some(tag => tag.length > 140)) {
     popupInput.setCustomValidity('Tag is longer than 140 characters!');
+    popupInput.reportValidity();
+  } else if (uniqueTags.size > 30) {
+    popupInput.setCustomValidity('Posts cannot have more than 30 tags!');
     popupInput.reportValidity();
   } else {
     popupInput.setCustomValidity('');
@@ -121,7 +130,11 @@ const togglePopupDisplay = async function ({ target, currentTarget: controlButto
   if (buttonContainer.contains(popupElement)) {
     buttonContainer.removeChild(popupElement);
   } else {
+    const postElement = controlButton.closest(postSelector);
+    const { tags = [] } = postElement ? await timelineObject(postElement) : {};
+    currentPostTags = tags;
     appendWithoutOverflow(popupElement, buttonContainer);
+    if (popupInput.value) checkLength({ currentTarget: popupInput });
   }
 };
 

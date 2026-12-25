@@ -1,7 +1,8 @@
-import { removeAttribute, removeClassName, removeElementsByClassName } from '../../utils/cleanup.js';
+import { removeClassName, removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
 import { path, svg, title, use } from '../../utils/dom.js';
-import { buildStyle, getTimelineItemWrapper, filterPostElements, getPopoverWrapper, notificationSelector } from '../../utils/interface.js';
+import { createPostHideFunctions } from '../../utils/hide_posts.js';
+import { buildStyle, filterPostElements, getPopoverWrapper, notificationSelector } from '../../utils/interface.js';
 import { translate } from '../../utils/language_data.js';
 import { onNewPosts, onNewNotifications, pageModifications } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
@@ -11,9 +12,13 @@ import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
 const mutualIconClass = 'xkit-mutual-icon';
-const hiddenAttribute = 'data-mutual-checker-hidden';
 const mutualsClass = 'from-mutual';
 const postAttributionSelector = 'header a[rel="author"]';
+
+const includeFiltered = true;
+const includeGridThumbnails = true;
+
+const { hidePost, showPosts } = createPostHideFunctions({ id: 'mutual-checker-only-mutuals' });
 
 const onlyMutualsStyleElement = buildStyle(`${notificationSelector}:not([data-mutuals]) { display: none !important; }`);
 
@@ -41,11 +46,6 @@ const styleElement = buildStyle(`
 
     /* fixes hover when covered by the "permalink" <a> element */
     isolation: isolate;
-  }
-
-  ${followingTimelineSelector} [${hiddenAttribute}] {
-    content: linear-gradient(transparent, transparent);
-    height: 0;
   }
 
   ${keyToCss('blogCardBlogLink')} {
@@ -78,9 +78,12 @@ const alreadyProcessed = postElement =>
   postElement.querySelector(`.${mutualIconClass}`);
 
 const addIcons = function (postElements) {
-  filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
+  filterPostElements(postElements, { includeFiltered, includeGridThumbnails }).forEach(async postElement => {
+    const { blog, authorBlog, community } = await timelineObject(postElement);
+    const visibleBlog = community ? authorBlog : blog;
+    const blogName = visibleBlog.name;
+
     const postAttribution = postElement.querySelector(postAttributionSelector);
-    const blogName = postAttribution?.textContent.trim();
     if (userBlogNames.includes(blogName)) return;
 
     const followingBlog = blogName
@@ -94,10 +97,12 @@ const addIcons = function (postElements) {
 
     if (isMutual) {
       postElement.classList.add(mutualsClass);
-      const iconTarget = getPopoverWrapper(postAttribution) ?? postAttribution;
-      iconTarget?.before(createIcon(isMutual, blogName));
-    } else if (showOnlyMutuals) {
-      getTimelineItemWrapper(postElement)?.toggleAttribute(hiddenAttribute, true);
+      if (postAttribution) {
+        const iconTarget = getPopoverWrapper(postAttribution) ?? postAttribution;
+        iconTarget?.before(createIcon(isMutual, blogName));
+      }
+    } else if (showOnlyMutuals && postElement.closest(followingTimelineSelector)) {
+      hidePost(postElement);
     }
   });
 };
@@ -211,6 +216,6 @@ export const clean = async function () {
   styleElement.remove();
 
   removeClassName(mutualsClass);
-  removeAttribute(hiddenAttribute);
   removeElementsByClassName(mutualIconClass);
+  showPosts();
 };

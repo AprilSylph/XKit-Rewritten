@@ -1,19 +1,22 @@
 import { removeAttribute, removeClassName, removeElementsByClassName } from '../../utils/cleanup.js';
 import { keyToCss } from '../../utils/css_map.js';
-import { path, svg, title, use } from '../../utils/dom.js';
+import { div, path, svg, title, use } from '../../utils/dom.js';
 import { buildStyle, getTimelineItemWrapper, filterPostElements, getPopoverWrapper, notificationSelector } from '../../utils/interface.js';
 import { translate } from '../../utils/language_data.js';
 import { onNewPosts, onNewNotifications, pageModifications } from '../../utils/mutations.js';
 import { getPreferences } from '../../utils/preferences.js';
 import { blogData, notificationObject, timelineObject } from '../../utils/react_props.js';
-import { followingTimelineSelector } from '../../utils/timeline_id.js';
+import { followingTimelineSelector, timelineSelector } from '../../utils/timeline_id.js';
 import { apiFetch } from '../../utils/tumblr_helpers.js';
 import { primaryBlogName, userBlogNames } from '../../utils/user.js';
 
 const mutualIconClass = 'xkit-mutual-icon';
-const hiddenAttribute = 'data-mutual-checker-hidden';
 const mutualsClass = 'from-mutual';
 const postAttributionSelector = 'header a[rel="author"]';
+
+const hiddenAttribute = 'data-mutual-checker-only-mutuals-hidden';
+const onlyMutualsIndicatorClass = 'xkit-mutual-checker-only-mutuals-indicator';
+const lengthenedAttribute = 'data-mutual-checker-only-mutuals-lengthened';
 
 const onlyMutualsStyleElement = buildStyle(`${notificationSelector}:not([data-mutuals]) { display: none !important; }`);
 
@@ -48,6 +51,18 @@ const styleElement = buildStyle(`
     height: 0;
   }
 
+  .${onlyMutualsIndicatorClass} {
+    padding: 16px;
+    margin-bottom: 20px;
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    border-radius: 6px;
+
+    background: var(--chrome-panel);
+    color: var(--chrome-fg-secondary);
+  }
+
   ${keyToCss('blogCardBlogLink')} {
     display: flex;
   }
@@ -73,11 +88,35 @@ const processNotifications = (notificationElements) => {
   });
 };
 
+const processTimelines = timelineElements =>
+  new Set(timelineElements).forEach(timelineElement => {
+    if (
+      showOnlyMutuals &&
+      timelineElement?.matches(followingTimelineSelector) &&
+      timelineElement.querySelector(`.${onlyMutualsIndicatorClass}`) === null
+    ) {
+      timelineElement.querySelector(keyToCss('scrollContainer', 'gridded')).before(
+        div({ class: onlyMutualsIndicatorClass }, [
+          svg({ class: mutualIconClass, fill: 'currentColor', viewBox: '0 0 1000 1000' }, [
+            path({ d: drawPathMutuals }),
+          ]),
+          'Only showing posts from mutuals.',
+        ]),
+      );
+      timelineElement.toggleAttribute(
+        lengthenedAttribute,
+        timelineElement.querySelector(keyToCss('manualPaginatorButtons')) === null,
+      );
+    }
+  });
+
 const alreadyProcessed = postElement =>
   postElement.classList.contains(mutualsClass) &&
   postElement.querySelector(`.${mutualIconClass}`);
 
 const addIcons = function (postElements) {
+  processTimelines(postElements.map(postElement => postElement.closest(timelineSelector)));
+
   filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
     const postAttribution = postElement.querySelector(postAttributionSelector);
     const blogName = postAttribution?.textContent.trim();
@@ -210,7 +249,10 @@ export const clean = async function () {
   }
   styleElement.remove();
 
-  removeClassName(mutualsClass);
   removeAttribute(hiddenAttribute);
+  removeElementsByClassName(onlyMutualsIndicatorClass);
+  removeAttribute(lengthenedAttribute);
+
+  removeClassName(mutualsClass);
   removeElementsByClassName(mutualIconClass);
 };

@@ -5,11 +5,12 @@ import { isMyPost, timelineObject } from '../../utils/react_props.js';
 import { followingTimelineFilter } from '../../utils/timeline_id.js';
 
 const timeline = followingTimelineFilter;
+const includeGridThumbnails = true;
 
 const { hidePost, showPosts } = createPostHideFunctions({ id: 'tweaks-hide-liked-posts' });
 
 const processPosts = async function (postElements) {
-  filterPostElements(postElements, { timeline }).forEach(async postElement => {
+  filterPostElements(postElements, { timeline, includeGridThumbnails }).forEach(async postElement => {
     const { liked } = await timelineObject(postElement);
     const myPost = await isMyPost(postElement);
 

@@ -15,7 +15,7 @@ const { hidePost, showPosts } = createPostHideFunctions({
 });
 
 const processPosts = (postElements) => {
-  filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {
+  filterPostElements(postElements, { includeFiltered: true, includeGridThumbnails: true }).forEach(async postElement => {
     const postIsMine = await isMyPost(postElement);
     if (postIsMine) return; // Filtering should not be applied to one's own posts
 

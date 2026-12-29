@@ -73,6 +73,24 @@ const processNotifications = (notificationElements) => {
   });
 };
 
+// Includes a fallback in case this typo gets fixed.
+const columnTitleSelector = keyToCss('columntTitle', 'columnTitle');
+
+const followingTimelineLabelSelector = `
+  ${keyToCss('timelineChangeOption')}[href="/dashboard/following"],
+  ${keyToCss('reorderItemHandle')}:has(use[href="#managed-icon__home-outline"]) + ${columnTitleSelector}
+`;
+
+const addTimelineIndicators = labelElements =>
+  labelElements.forEach(labelElement =>
+    labelElement.prepend(
+      svg({ class: mutualIconClass, style: 'cursor: help', fill: 'currentColor', viewBox: '0 0 1000 1000' }, [
+        title({}, ['XKit Mutual Checker: Only showing posts from mutuals']),
+        path({ d: drawPathMutuals }),
+      ]),
+    ),
+  );
+
 const alreadyProcessed = postElement =>
   postElement.classList.contains(mutualsClass) &&
   postElement.querySelector(`.${mutualIconClass}`);
@@ -181,6 +199,9 @@ export const main = async function () {
   onNewPosts.addListener(addIcons);
   pageModifications.register(`${keyToCss('blogCard')} ${keyToCss('blogCardBlogLink')} > a`, addBlogCardIcons);
 
+  if (showOnlyMutuals) {
+    pageModifications.register(followingTimelineLabelSelector, addTimelineIndicators);
+  }
   if (showOnlyMutualNotifications) {
     document.documentElement.append(onlyMutualsStyleElement);
     onNewNotifications.addListener(processNotifications);

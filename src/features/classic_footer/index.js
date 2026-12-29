@@ -266,9 +266,6 @@ const onNoteCountClick = (event) => {
 };
 
 const processPosts = (postElements) => postElements.forEach(async postElement => {
-  [...postElement.querySelectorAll(`.${noteCountClass}, .${reblogLinkClass}`)]
-    .forEach(element => element.remove());
-
   const timelineObjectData = await timelineObject(postElement);
 
   [...postElement.querySelectorAll(engagementControlsSelector)]
@@ -285,7 +282,11 @@ const processPosts = (postElements) => postElements.forEach(async postElement =>
         click: onNoteCountClick,
       }, getButtonChildren(noteCount));
 
-      engagementControls.closest('footer').toggleAttribute(activeAttribute, true);
+      const footerElement = engagementControls.closest('footer');
+      [...footerElement.querySelectorAll(`.${noteCountClass}, .${reblogLinkClass}`)]
+        .forEach(element => element.remove());
+
+      footerElement.toggleAttribute(activeAttribute, true);
       engagementControls.before(noteCountButton);
 
       if (noReblogMenu) {

@@ -1,8 +1,8 @@
 import { createPostHideFunctions } from '../../utils/hide_posts.js';
-import { filterPostElements } from '../../utils/interface.js';
-import { onNewPosts } from '../../utils/mutations.js';
+import { buildStyle, filterPostElements } from '../../utils/interface.js';
+import { onNewPosts, pageModifications } from '../../utils/mutations.js';
 import { isMyPost, timelineObject } from '../../utils/react_props.js';
-import { blogTimelineFilter, timelineSelector } from '../../utils/timeline_id.js';
+import { anyBlogTimelineFilter, blogTimelineFilter, timelineSelector } from '../../utils/timeline_id.js';
 
 const { hidePost, showPosts } = createPostHideFunctions({
   id: 'tweaks-hide-blocked-blogs',
@@ -13,6 +13,15 @@ const { hidePost, showPosts } = createPostHideFunctions({
     message: 'This post contains a blocked blog.',
   },
 });
+
+pageModifications.register(timelineSelector, timelineElements =>
+  timelineElements.forEach(timelineElement => {
+    if (anyBlogTimelineFilter(timelineElement)) {
+      timelineElement.toggleAttribute('data-sdlfjns', true);
+    }
+  }),
+);
+document.documentElement.append(buildStyle('[data-sdlfjns] { outline: 3px dashed red; outline-offset: -1px; }'));
 
 const processPosts = (postElements) => {
   filterPostElements(postElements, { includeFiltered: true }).forEach(async postElement => {

@@ -38,8 +38,11 @@ export const blogTimelineFilter = blogName =>
     timeline?.match(startsWith(`/v2/blog/${blogName}/posts`)) ||
     timeline?.match(startsWith(`/v2/user/inbox/${blogName}`)) ||
     timelineId?.match(startsWith(`peepr-posts-${blogName}-`)) ||
+    timelineId?.match(exactly(`peepr-likes-${blogName}`)) ||
+    timelineId?.match(exactly(`peepr-replies-${blogName}`)) ||
     timelineId?.match(startsWith(`blog-view-${blogName}`)) ||
     timelineId?.match(startsWith(`drafts-${blogName}`)) ||
+    timelineId?.match(exactly(`processing-${blogName}`)) ||
     timelineId?.match(startsWith(`blog-${uuidV4}-${blogName}`)) ||
     timelineId?.match(startsWith(`drafts-${uuidV4}-${blogName}`)) ||
     timelineId?.match(startsWith(`queue-${uuidV4}-${blogName}`));

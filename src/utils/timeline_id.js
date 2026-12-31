@@ -40,12 +40,12 @@ export const blogTimelineFilter = blogName =>
     timelineId?.match(startsWith(`peepr-posts-${blogName}-`)) ||
     timelineId?.match(exactly(`peepr-likes-${blogName}`)) ||
     timelineId?.match(exactly(`peepr-replies-${blogName}`)) ||
-    timelineId?.match(startsWith(`blog-view-${blogName}`)) ||
-    timelineId?.match(startsWith(`drafts-${blogName}`)) ||
+    timelineId?.match(exactly(`blog-view-${blogName}`)) ||
+    timelineId?.match(exactly(`drafts-${blogName}`)) ||
     timelineId?.match(exactly(`processing-${blogName}`)) ||
-    timelineId?.match(startsWith(`blog-${uuidV4}-${blogName}`)) ||
-    timelineId?.match(startsWith(`drafts-${uuidV4}-${blogName}`)) ||
-    timelineId?.match(startsWith(`queue-${uuidV4}-${blogName}`));
+    timelineId?.match(exactly(`blog-${uuidV4}-${blogName}`)) ||
+    timelineId?.match(exactly(`drafts-${uuidV4}-${blogName}`)) ||
+    timelineId?.match(exactly(`queue-${uuidV4}-${blogName}`));
 
 // Matches any blog's timelines, including subpages such as drafts or in-blog searches.
 export const anyBlogTimelineFilter = blogTimelineFilter(anyBlogName);
